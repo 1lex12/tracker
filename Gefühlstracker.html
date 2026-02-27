@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gefühlstracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .slider-container {
+            margin: 20px 0;
+            width: 100%;
+            max-width: 500px;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        .slider-with-emoji {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        input[type="range"] {
+            width: 70%;
+        }
+        .emoji-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .emoji-btn {
+            font-size: 40px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 5px;
+        }
+        .selected-emojis {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            min-height: 60px;
+            border: 1px dashed #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+        }
+        .emoji-item {
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 5px;
+            transition: all 0.2s;
+        }
+        .emoji-item.active {
+            border: 2px solid #4CAF50;
+            background-color: #e8f5e9;
+        }
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .word-btn {
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            border-radius: 15px;
+            background: #f9f9f9;
+            cursor: pointer;
+        }
+        .word-btn.selected {
+            background: #4CAF50;
+            color: white;
+        }
+        .word-btn.inactive {
+            background: #f0f0f0;
+            color: #666;
+        }
+        output {
+            min-width: 30px;
+            text-align: center;
+        }
+        #clear-btn {
+            margin: 20px 0;
+            padding: 10px 20px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .selected-words {
+            width: 100%;
+            max-width: 500px;
+            margin: 15px auto;
+        }
+        .selected-words h4 {
+            text-align: left;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .question-box {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px 0;
+        }
+        .question-box textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 16px;
+        }
+        .needs-list {
+            width: 100%;
+            max-width: 700px;
+            margin: 30px auto 0;
+            text-align: left;
+        }
+        .needs-intro {
+            margin-bottom: 20px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .needs-cluster {
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .needs-header {
+            cursor: pointer;
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .needs-header:hover {
+            background-color: #e9ecef;
+        }
+        .needs-content {
+            display: none;
+            padding: 15px;
+        }
+        .needs-cluster.active .needs-content {
+            display: block;
+        }
+        .needs-columns {
+            column-count: 2;
+            column-gap: 20px;
+        }
+        .needs-columns li {
+            margin: 6px 0;
+            break-inside: avoid;
+            cursor: pointer;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        .needs-columns li:hover {
+            background-color: #f0f8ff;
+        }
+        .needs-columns li.selected {
+            background-color: #e3f2fd;
+            font-weight: bold;
+        }
+        .selected-needs {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .selected-needs h3 {
+            margin-top: 0;
+        }
+        .selected-needs-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .selected-needs-item {
+            background-color: #e3f2fd;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .remove-need {
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+        }
+        .desired-feeling {
+            width: 100%;
+            max-width: 700px;
+            margin: 40px auto 0;
+            text-align: center;
+        }
+        .desired-feeling h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .desired-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+        .desired-emoji-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .desired-emoji-btn {
+            font-size: 40px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .desired-emoji-btn.selected {
+            background-color: #e8f5e9;
+            transform: scale(1.1);
+        }
+        .desired-words {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            line-height: 1.2;
+            width: 100%;
+        }
+        .desired-selection {
+            margin: 20px 0;
+        }
+        .desired-emojis-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            min-height: 50px;
+            padding: 10px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .desired-emoji-item {
+            font-size: 36px;
+            cursor: pointer;
+            padding: 5px;
+        }
+        .emoji-with-words {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gefühlstracker</h1>
+
+        <div class="slider-container">
+            <h3>Wie fühlst du dich?</h3>
+            <div class="slider-with-emoji">
+                <span>💔</span>
+                <div class="slider-label">
+                    <input type="range" id="feeling-slider" min="1" max="10" value="5" oninput="updateEmojis()">
+                    <output for="feeling-slider" id="feeling-output">5</output>
+                </div>
+                <span>❤️</span>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <h3>Wieviel Energie hast du?</h3>
+            <div class="slider-with-emoji">
+                <span>🪫</span>
+                <div class="slider-label">
+                    <input type="range" id="energy-slider" min="1" max="10" value="5" oninput="updateEmojis()">
+                    <output for="energy-slider" id="energy-output">5</output>
+                </div>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <h3>Wähle passende Emojis aus:</h3>
+        <div id="emoji-options" class="emoji-grid">
+            <!-- Emojis werden per JavaScript eingefügt -->
+        </div>
+
+        <h3>Deine Auswahl:</h3>
+        <div class="selected-emojis" id="selected-emojis">
+            <!-- Ausgewählte Emojis erscheinen hier -->
+        </div>
+
+        <div class="selected-words">
+            <h4>Ausgewählte Gefühlswörter:</h4>
+            <div class="word-cloud" id="selected-word-cloud">
+                <!-- Ausgewählte Wörter erscheinen hier -->
+            </div>
+        </div>
+
+        <h4>Verfügbare Gefühlswörter:</h4>
+        <div class="word-cloud" id="current-word-cloud">
+            <!-- Aktuelle Wörter erscheinen hier -->
+        </div>
+
+        <button id="clear-btn" onclick="clearSelected()">Auswahl zurücksetzen</button>
+
+        <div class="question-box">
+            <h3>Hast du eine Idee, was los ist?</h3>
+            <textarea id="reflection-text" placeholder="Schreib hier deine Gedanken, Vermutungen oder Beobachtungen auf..."></textarea>
+        </div>
+
+        <div class="needs-list">
+            <h2>Mögliche Bedürfnisse</h2>
+            <div class="needs-intro">
+                <p>Gefühle weisen auf Bedürfnisse hin, die entweder erfüllt oder unerfüllt sein können.
+                Wähle aus der folgenden Liste die Bedürfnisse aus, die zu deinen aktuellen Gefühlen passen könnten.</p>
+            </div>
+
+            <div class="selected-needs" id="selected-needs">
+                <h3>Ausgewählte Bedürfnisse:</h3>
+                <div class="selected-needs-list" id="selected-needs-list">
+                    <!-- Ausgewählte Bedürfnisse erscheinen hier -->
+                </div>
+            </div>
+
+            <div class="needs-cluster" onclick="toggleCluster(this)">
+                <div class="needs-header">
+                    <span>👥</span>
+                    <span>Soziale Bedürfnisse</span>
+                </div>
+                <div class="needs-content">
+                    <ul class="needs-columns" onclick="event.stopPropagation()">
+                        <li onclick="toggleNeed(this, 'Anerkennung')">Anerkennung</li>
+                        <li onclick="toggleNeed(this, 'Augenhöhe')">Augenhöhe</li>
+                        <li onclick="toggleNeed(this, 'Abenteuer')">Abenteuer</li>
+                        <li onclick="toggleNeed(this, 'Freundschaft')">Freundschaft</li>
+                        <li onclick="toggleNeed(this, 'Geborgenheit')">Geborgenheit</li>
+                        <li onclick="toggleNeed(this, 'Geliebt fühlen')">Geliebt fühlen</li>
+                        <li onclick="toggleNeed(this, 'Gemeinschaft')">Gemeinschaft</li>
+                        <li onclick="toggleNeed(this, 'Geselligkeit')">Geselligkeit</li>
+                        <li onclick="toggleNeed(this, 'Gerechtigkeit')">Gerechtigkeit</li>
+                        <li onclick="toggleNeed(this, 'Liebe')">Liebe</li>
+                        <li onclick="toggleNeed(this, 'Nähe')">Nähe</li>
+                        <li onclick="toggleNeed(this, 'Respekt')">Respekt</li>
+                        <li onclick="toggleNeed(this, 'Verbindung')">Verbindung</li>
+                        <li onclick="toggleNeed(this, 'Verständnis')">Verständnis</li>
+                        <li onclick="toggleNeed(this, 'Vertrauen')">Vertrauen</li>
+                        <li onclick="toggleNeed(this, 'Zärtlichkeit')">Zärtlichkeit</li>
+                        <li onclick="toggleNeed(this, 'Zugehörigkeit')">Zugehörigkeit</li>
+                        <li onclick="toggleNeed(this, 'Zuneigung')">Zuneigung</li>
+                        <li onclick="toggleNeed(this, 'Zusammenarbeit')">Zusammenarbeit</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="needs-cluster" onclick="toggleCluster(this)">
+                <div class="needs-header">
+                    <span>🧠</span>
+                    <span>Emotionale & psychische Bedürfnisse</span>
+                </div>
+                <div class="needs-content">
+                    <ul class="needs-columns" onclick="event.stopPropagation()">
+                        <li onclick="toggleNeed(this, 'Abwechslung')">Abwechslung</li>
+                        <li onclick="toggleNeed(this, 'Autonomie')">Autonomie</li>
+                        <li onclick="toggleNeed(this, 'Echtheit')">Echtheit</li>
+                        <li onclick="toggleNeed(this, 'Emotionalität')">Emotionalität</li>
+                        <li onclick="toggleNeed(this, 'Entspannung')">Entspannung</li>
+                        <li onclick="toggleNeed(this, 'Entwicklung')">Entwicklung</li>
+                        <li onclick="toggleNeed(this, 'Erdung')">Erdung</li>
+                        <li onclick="toggleNeed(this, 'Erfolg')">Erfolg</li>
+                        <li onclick="toggleNeed(this, 'Freiraum')">Freiraum</li>
+                        <li onclick="toggleNeed(this, 'Freude')">Freude</li>
+                        <li onclick="toggleNeed(this, 'Gute Laune')">Gute Laune</li>
+                        <li onclick="toggleNeed(this, 'Harmonie')">Harmonie</li>
+                        <li onclick="toggleNeed(this, 'Humor')">Humor</li>
+                        <li onclick="toggleNeed(this, 'Integrität')">Integrität</li>
+                        <li onclick="toggleNeed(this, 'Kongruenz')">Kongruenz</li>
+                        <li onclick="toggleNeed(this, 'Leichtigkeit')">Leichtigkeit</li>
+                        <li onclick="toggleNeed(this, 'Ruhe')">Ruhe</li>
+                        <li onclick="toggleNeed(this, 'Selbstverwirklichung')">Selbstverwirklichung</li>
+                        <li onclick="toggleNeed(this, 'Sinnhaftigkeit')">Sinnhaftigkeit</li>
+                        <li onclick="toggleNeed(this, 'Stark fühlen')">Stark fühlen</li>
+                        <li onclick="toggleNeed(this, 'Stille')">Stille</li>
+                        <li onclick="toggleNeed(this, 'Unabhängigkeit')">Unabhängigkeit</li>
+                        <li onclick="toggleNeed(this, 'Veränderung')">Veränderung</li>
+                        <li onclick="toggleNeed(this, 'Wertvoll fühlen')">Wertvoll fühlen</li>
+                        <li onclick="toggleNeed(this, 'Wissen')">Wissen</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="needs-cluster" onclick="toggleCluster(this)">
+                <div class="needs-header">
+                    <span>🏃</span>
+                    <span>Körperliche Bedürfnisse</span>
+                </div>
+                <div class="needs-content">
+                    <ul class="needs-columns" onclick="event.stopPropagation()">
+                        <li onclick="toggleNeed(this, 'Aktivität')">Aktivität</li>
+                        <li onclick="toggleNeed(this, 'Berührung')">Berührung</li>
+                        <li onclick="toggleNeed(this, 'Bewegung')">Bewegung</li>
+                        <li onclick="toggleNeed(this, 'Erholung')">Erholung</li>
+                        <li onclick="toggleNeed(this, 'Körperausdruck')">Körperausdruck</li>
+                        <li onclick="toggleNeed(this, 'Körperliche Herausforderung')">Körperliche Herausforderung</li>
+                        <li onclick="toggleNeed(this, 'Luxus')">Luxus</li>
+                        <li onclick="toggleNeed(this, 'Nahrung')">Nahrung</li>
+                        <li onclick="toggleNeed(this, 'Schön fühlen')">Schön fühlen</li>
+                        <li onclick="toggleNeed(this, 'Sinnlichkeit')">Sinnlichkeit</li>
+                        <li onclick="toggleNeed(this, 'Wärme')">Wärme</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="needs-cluster" onclick="toggleCluster(this)">
+                <div class="needs-header">
+                    <span>💡</span>
+                    <span>Kognitive & kreative Bedürfnisse</span>
+                </div>
+                <div class="needs-content">
+                    <ul class="needs-columns" onclick="event.stopPropagation()">
+                        <li onclick="toggleNeed(this, 'Effektivität')">Effektivität</li>
+                        <li onclick="toggleNeed(this, 'Ehre')">Ehre</li>
+                        <li onclick="toggleNeed(this, 'Einfluss')">Einfluss</li>
+                        <li onclick="toggleNeed(this, 'Herausforderung')">Herausforderung</li>
+                        <li onclick="toggleNeed(this, 'Intellektueller Anspruch')">Intellektueller Anspruch</li>
+                        <li onclick="toggleNeed(this, 'Kompetent fühlen')">Kompetent fühlen</li>
+                        <li onclick="toggleNeed(this, 'Kontrolle')">Kontrolle</li>
+                        <li onclick="toggleNeed(this, 'Kreativität')">Kreativität</li>
+                        <li onclick="toggleNeed(this, 'Leistung')">Leistung</li>
+                        <li onclick="toggleNeed(this, 'Ordnung')">Ordnung</li>
+                        <li onclick="toggleNeed(this, 'Planbarkeit')">Planbarkeit</li>
+                        <li onclick="toggleNeed(this, 'Recht haben')">Recht haben</li>
+                        <li onclick="toggleNeed(this, 'Stimulanz')">Stimulanz</li>
+                        <li onclick="toggleNeed(this, 'Transparenz')">Transparenz</li>
+                        <li onclick="toggleNeed(this, 'Vielfalt')">Vielfalt</li>
+                        <li onclick="toggleNeed(this, 'Vorhersehbarkeit')">Vorhersehbarkeit</li>
+                        <li onclick="toggleNeed(this, 'Wachstum')">Wachstum</li>
+                        <li onclick="toggleNeed(this, 'Zielstrebigkeit')">Zielstrebigkeit</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="needs-cluster" onclick="toggleCluster(this)">
+                <div class="needs-header">
+                    <span>🌌</span>
+                    <span>Spirituelle & existenzielle Bedürfnisse</span>
+                </div>
+                <div class="needs-content">
+                    <ul class="needs-columns" onclick="event.stopPropagation()">
+                        <li onclick="toggleNeed(this, 'Distanz')">Distanz</li>
+                        <li onclick="toggleNeed(this, 'Natur')">Natur</li>
+                        <li onclick="toggleNeed(this, 'Privatsphäre')">Privatsphäre</li>
+                        <li onclick="toggleNeed(this, 'Raum')">Raum</li>
+                        <li onclick="toggleNeed(this, 'Sauberkeit')">Sauberkeit</li>
+                        <li onclick="toggleNeed(this, 'Sicherheit')">Sicherheit</li>
+                        <li onclick="toggleNeed(this, 'Spiritualität')">Spiritualität</li>
+                        <li onclick="toggleNeed(this, 'Überleben')">Überleben</li>
+                        <li onclick="toggleNeed(this, 'Unbegrenztheit')">Unbegrenztheit</li>
+                        <li onclick="toggleNeed(this, 'Verantwortlichkeit')">Verantwortlichkeit</li>
+                        <li onclick="toggleNeed(this, 'Verschmelzen')">Verschmelzen</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="desired-feeling">
+            <h2>Wie würdest du dich fühlen, wenn diese Bedürfnisse befriedigt wären?</h2>
+
+            <div class="desired-grid" id="desired-grid">
+                <!-- 4x4 Gitter mit Wunsch-Emojis und Beschreibungen -->
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😍')">😍</button>
+                    <div class="desired-words">
+                        <div>verliebt</div>
+                        <div>begeistert</div>
+                        <div>hin und weg</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😎')">😎</button>
+                    <div class="desired-words">
+                        <div>cool</div>
+                        <div>selbstbewusst</div>
+                        <div>stolz</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('🤩')">🤩</button>
+                    <div class="desired-words">
+                        <div>beeindruckt</div>
+                        <div>fasziniert</div>
+                        <div>hingerissen</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('🥳')">🥳</button>
+                    <div class="desired-words">
+                        <div>feiernd</div>
+                        <div>euphorisch</div>
+                        <div>ausgelassen</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😀')">😀</button>
+                    <div class="desired-words">
+                        <div>glücklich</div>
+                        <div>fröhlich</div>
+                        <div>strahlend</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😃')">😃</button>
+                    <div class="desired-words">
+                        <div>zufrieden</div>
+                        <div>entspannt</div>
+                        <div>gelassen</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😄')">😄</button>
+                    <div class="desired-words">
+                        <div>optimistisch</div>
+                        <div>gut gelaunt</div>
+                        <div>motiviert</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😅')">😅</button>
+                    <div class="desired-words">
+                        <div>erleichtert</div>
+                        <div>befreit</div>
+                        <div>entspannt</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😌')">😌</button>
+                    <div class="desired-words">
+                        <div>ausgeglichen</div>
+                        <div>friedvoll</div>
+                        <div>zentriert</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('🙂')">🙂</button>
+                    <div class="desired-words">
+                        <div>wohlwollend</div>
+                        <div>freundlich</div>
+                        <div>zufrieden</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('☺️')">☺️</button>
+                    <div class="desired-words">
+                        <div>herzlich</div>
+                        <div>sanft</div>
+                        <div>verbunden</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('🥰')">🥰</button>
+                    <div class="desired-words">
+                        <div>gerührt</div>
+                        <div>verliebt</div>
+                        <div>selig</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('😊')">😊</button>
+                    <div class="desired-words">
+                        <div>harmonisch</div>
+                        <div>ausgeglichen</div>
+                        <div>zufrieden</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('🧘')">🧘</button>
+                    <div class="desired-words">
+                        <div>zentriert</div>
+                        <div>achtsam</div>
+                        <div>präsent</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('💪')">💪</button>
+                    <div class="desired-words">
+                        <div>stark</div>
+                        <div>energiegeladen</div>
+                        <div>kraftvoll</div>
+                    </div>
+                </div>
+                <div class="emoji-with-words">
+                    <button class="desired-emoji-btn" onclick="selectDesiredEmoji('🌟')">🌟</button>
+                    <div class="desired-words">
+                        <div>inspiriert</div>
+                        <div>kreativ</div>
+                        <div>motiviert</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="desired-selection">
+                <h3>Deine Wunschgefühle:</h3>
+                <div class="desired-emojis-display" id="desired-emojis-display">
+                    <!-- Ausgewählte Wunsch-Emojis erscheinen hier -->
+                </div>
+            </div>
+
+            <button id="clear-desired-btn" onclick="clearDesired()" style="background-color: #ff9800;">Wunschauswahl zurücksetzen</button>
+        </div>
+    </div>
+
+    <script>
+        // Emoji-Daten: Energie (1-10), Gefühl (1-10), Emoji, mögliche Beschreibungen
+        const emojiData = [
+            // Niedrige Energie, schlechtes Gefühl
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 1, maxFeeling: 4, emoji: "😢", words: ["traurig", "verzweifelt", "weinerlich"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 1, maxFeeling: 4, emoji: "🫣", words: ["peinlich berührt", "beschämt", "unwohl"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 1, maxFeeling: 4, emoji: "😨", words: ["ängstlich", "verängstigt", "panisch"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 1, maxFeeling: 4, emoji: "😴", words: ["müde", "erschöpft", "schläfrig"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 1, maxFeeling: 4, emoji: "🤒", words: ["krank", "schlapp", "elend"] },
+
+            // Niedrige Energie, mittleres Gefühl
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 4, maxFeeling: 7, emoji: "😐", words: ["neutral", "leer", "gleichgültig"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 4, maxFeeling: 7, emoji: "🥱", words: ["schläfrig", "gelangweilt", "abwesend"] },
+
+            // Niedrige Energie, gutes Gefühl
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 7, maxFeeling: 10, emoji: "😌", words: ["zufrieden", "entspannt", "gelassen"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 7, maxFeeling: 10, emoji: "🙂", words: ["freundlich", "wohlwollend", "zufrieden"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 7, maxFeeling: 10, emoji: "☺️", words: ["sanft", "herzlich", "freundlich"] },
+            { minEnergy: 1, maxEnergy: 4, minFeeling: 7, maxFeeling: 10, emoji: "🥰", words: ["verliebt", "gerührt", "selig"] },
+
+            // Mittlere Energie, schlechtes Gefühl
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 1, maxFeeling: 4, emoji: "😠", words: ["genervt", "verärgert", "missmutig"] },
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 1, maxFeeling: 4, emoji: "😞", words: ["unzufrieden", "enttäuscht", "bedrückt"] },
+
+            // Mittlere Energie, mittleres Gefühl
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 4, maxFeeling: 7, emoji: "😊", words: ["zufrieden", "entspannt", "gelassen"] },
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 4, maxFeeling: 7, emoji: "🤔", words: ["nachdenklich", "grübelnd", "unsicher"] },
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 4, maxFeeling: 7, emoji: "🧐", words: ["kritisch", "skeptisch", "überlegend"] },
+
+            // Mittlere Energie, gutes Gefühl
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 7, maxFeeling: 10, emoji: "😄", words: ["fröhlich", "gut gelaunt", "optimistisch"] },
+            { minEnergy: 4, maxEnergy: 7, minFeeling: 7, maxFeeling: 10, emoji: "😃", words: ["glücklich", "strahlend", "begeistert"] },
+
+            // Hohe Energie, schlechtes Gefühl
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 1, maxFeeling: 4, emoji: "😡", words: ["wütend", "rasend", "aggressiv"] },
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 1, maxFeeling: 4, emoji: "😱", words: ["schockiert", "entsetzt", "panisch"] },
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 1, maxFeeling: 4, emoji: "😤", words: ["wütend", "verärgert", "aufgebracht"] },
+
+            // Hohe Energie, mittleres Gefühl
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 4, maxFeeling: 7, emoji: "😅", words: ["erleichtert", "schwitzend", "nervös"] },
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 4, maxFeeling: 7, emoji: "🥴", words: ["benommen", "überdreht", "übermüdet"] },
+
+            // Hohe Energie, gutes Gefühl
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 7, maxFeeling: 10, emoji: "😍", words: ["verliebt", "begeistert", "hin und weg"] },
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 7, maxFeeling: 10, emoji: "😎", words: ["cool", "selbstbewusst", "stolz"] },
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 7, maxFeeling: 10, emoji: "🤩", words: ["beeindruckt", "fasziniert", "hingerissen"] },
+            { minEnergy: 7, maxEnergy: 10, minFeeling: 7, maxFeeling: 10, emoji: "🥳", words: ["feiernd", "euphorisch", "ausgelassen"] }
+        ];
+
+        // Tracker für ausgewählte Emojis, deren Zähler und ausgewählte Wörter
+        const selectedEmojis = {};
+        const selectedWords = new Set();
+        let activeEmoji = null;
+        const desiredEmojis = new Set();
+        const selectedNeeds = new Set();
+
+        // Emojis basierend auf Slider-Werten anzeigen
+        function updateEmojis() {
+            const energy = parseInt(document.getElementById('energy-slider').value);
+            const feeling = parseInt(document.getElementById('feeling-slider').value);
+
+            document.getElementById('energy-output').textContent = energy;
+            document.getElementById('feeling-output').textContent = feeling;
+
+            const emojiOptions = document.getElementById('emoji-options');
+            emojiOptions.innerHTML = '';
+
+            // Einzigartige Emojis für die aktuelle Auswahl filtern
+            const shownEmojis = new Set();
+            emojiData.forEach(item => {
+                if (energy >= item.minEnergy && energy <= item.maxEnergy &&
+                    feeling >= item.minFeeling && feeling <= item.maxFeeling &&
+                    !shownEmojis.has(item.emoji)) {
+                    const btn = document.createElement('button');
+                    btn.className = 'emoji-btn';
+                    btn.textContent = item.emoji;
+                    btn.onclick = () => addEmoji(item.emoji, item.words);
+                    emojiOptions.appendChild(btn);
+                    shownEmojis.add(item.emoji);
+                }
+            });
+        }
+
+        // Emoji hinzufügen
+        function addEmoji(emoji, words) {
+            if (!selectedEmojis[emoji]) {
+                selectedEmojis[emoji] = 0;
+            }
+            selectedEmojis[emoji]++;
+            updateSelectedEmojis();
+            setActiveEmoji(emoji);
+        }
+
+        // Ausgewählte Emojis anzeigen
+        function updateSelectedEmojis() {
+            const container = document.getElementById('selected-emojis');
+            container.innerHTML = '';
+
+            if (Object.keys(selectedEmojis).length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">(Noch keine Emojis ausgewählt)</p>';
+                return;
+            }
+
+            // Emojis anzeigen
+            Object.entries(selectedEmojis).forEach(([emoji, count]) => {
+                const emojiElement = document.createElement('div');
+                emojiElement.className = 'emoji-item';
+                if (emoji === activeEmoji) {
+                    emojiElement.classList.add('active');
+                }
+                emojiElement.style.fontSize = `${30 + (count * 10)}px`;
+                emojiElement.textContent = emoji;
+                emojiElement.onclick = () => setActiveEmoji(emoji);
+                container.appendChild(emojiElement);
+            });
+        }
+
+        // Emoji als aktiv setzen und Wortwolke anzeigen
+        function setActiveEmoji(emoji) {
+            activeEmoji = emoji;
+            updateSelectedEmojis();
+            updateCurrentWordCloud();
+        }
+
+        // Aktuelle Wortwolke aktualisieren
+        function updateCurrentWordCloud() {
+            const currentWordCloud = document.getElementById('current-word-cloud');
+            currentWordCloud.innerHTML = '';
+
+            if (!activeEmoji) return;
+
+            const emojiInfo = emojiData.find(item => item.emoji === activeEmoji);
+            if (!emojiInfo) return;
+
+            emojiInfo.words.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = 'word-btn';
+                btn.classList.add(selectedWords.has(word) ? 'selected' : 'inactive');
+                btn.textContent = word;
+                btn.onclick = () => toggleWord(word);
+                currentWordCloud.appendChild(btn);
+            });
+        }
+
+        // Wort auswählen/abwählen
+        function toggleWord(word) {
+            if (selectedWords.has(word)) {
+                selectedWords.delete(word);
+            } else {
+                selectedWords.add(word);
+            }
+            updateCurrentWordCloud();
+            updateSelectedWordCloud();
+        }
+
+        // Ausgewählte Wortwolke aktualisieren
+        function updateSelectedWordCloud() {
+            const selectedWordCloud = document.getElementById('selected-word-cloud');
+            selectedWordCloud.innerHTML = '';
+
+            if (selectedWords.size === 0) {
+                selectedWordCloud.innerHTML = '<p style="text-align: center; color: #666;">(Noch keine Wörter ausgewählt)</p>';
+                return;
+            }
+
+            selectedWords.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = 'word-btn selected';
+                btn.textContent = word;
+                btn.onclick = () => toggleWord(word);
+                selectedWordCloud.appendChild(btn);
+            });
+        }
+
+        // Auswahl löschen
+        function clearSelected() {
+            Object.keys(selectedEmojis).forEach(emoji => delete selectedEmojis[emoji]);
+            selectedWords.clear();
+            activeEmoji = null;
+            updateSelectedEmojis();
+            updateCurrentWordCloud();
+            updateSelectedWordCloud();
+        }
+
+        // Bedürfnis-Cluster ein-/ausklappen
+        function toggleCluster(element) {
+            element.classList.toggle('active');
+        }
+
+        // Bedürfnis auswählen/abwählen
+        function toggleNeed(element, need) {
+            element.classList.toggle('selected');
+            if (selectedNeeds.has(need)) {
+                selectedNeeds.delete(need);
+            } else {
+                selectedNeeds.add(need);
+            }
+            updateSelectedNeeds();
+        }
+
+        // Ausgewählte Bedürfnisse aktualisieren
+        function updateSelectedNeeds() {
+            const container = document.getElementById('selected-needs-list');
+            container.innerHTML = '';
+
+            if (selectedNeeds.size === 0) {
+                container.innerHTML = '<p style="color: #666;">(Noch keine Bedürfnisse ausgewählt)</p>';
+                return;
+            }
+
+            // Sortiere die Bedürfnisse alphabetisch
+            const sortedNeeds = Array.from(selectedNeeds).sort();
+
+            sortedNeeds.forEach(need => {
+                const item = document.createElement('div');
+                item.className = 'selected-needs-item';
+                item.innerHTML = `
+                    <span>${need}</span>
+                    <span class="remove-need" onclick="toggleNeed(null, '${need}')">✕</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Wunsch-Emoji auswählen (ohne Einfluss auf die obere Auswahl)
+        function selectDesiredEmoji(emoji) {
+            if (desiredEmojis.has(emoji)) {
+                desiredEmojis.delete(emoji);
+            } else {
+                desiredEmojis.add(emoji);
+            }
+            updateDesiredEmojis();
+        }
+
+        // Ausgewählte Wunsch-Emojis anzeigen
+        function updateDesiredEmojis() {
+            const container = document.getElementById('desired-emojis-display');
+            container.innerHTML = '';
+
+            if (desiredEmojis.size === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">(Noch keine Wunschgefühle ausgewählt)</p>';
+                return;
+            }
+
+            // Emoji-Daten für die Beschreibung
+            const emojiDescriptions = {
+                '😍': ['verliebt', 'begeistert', 'hin und weg'],
+                '😎': ['cool', 'selbstbewusst', 'stolz'],
+                '🤩': ['beeindruckt', 'fasziniert', 'hingerissen'],
+                '🥳': ['feiernd', 'euphorisch', 'ausgelassen'],
+                '😀': ['glücklich', 'fröhlich', 'strahlend'],
+                '😃': ['zufrieden', 'entspannt', 'gelassen'],
+                '😄': ['optimistisch', 'gut gelaunt', 'motiviert'],
+                '😅': ['erleichtert', 'befreit', 'entspannt'],
+                '😌': ['ausgeglichen', 'friedvoll', 'zentriert'],
+                '🙂': ['wohlwollend', 'freundlich', 'zufrieden'],
+                '☺️': ['herzlich', 'sanft', 'verbunden'],
+                '🥰': ['gerührt', 'verliebt', 'selig'],
+                '😊': ['harmonisch', 'ausgeglichen', 'zufrieden'],
+                '🧘': ['zentriert', 'achtsam', 'präsent'],
+                '💪': ['stark', 'energiegeladen', 'kraftvoll'],
+                '🌟': ['inspiriert', 'kreativ', 'motiviert']
+            };
+
+            // Sortiere die Emojis für konsistente Anzeige
+            const sortedEmojis = Array.from(desiredEmojis).sort();
+
+            sortedEmojis.forEach(emoji => {
+                const emojiWithWords = document.createElement('div');
+                emojiWithWords.className = 'emoji-with-words';
+                emojiWithWords.style.display = 'flex';
+                emojiWithWords.style.flexDirection = 'column';
+                emojiWithWords.style.alignItems = 'center';
+                emojiWithWords.style.gap = '5px';
+
+                const emojiElement = document.createElement('div');
+                emojiElement.className = 'emoji-item';
+                emojiElement.style.fontSize = '36px';
+                emojiElement.textContent = emoji;
+                emojiElement.onclick = () => selectDesiredEmoji(emoji);
+                emojiWithWords.appendChild(emojiElement);
+
+                const wordsContainer = document.createElement('div');
+                wordsContainer.style.fontSize = '12px';
+                wordsContainer.style.color = '#666';
+                wordsContainer.style.textAlign = 'center';
+                wordsContainer.style.lineHeight = '1.2';
+
+                emojiDescriptions[emoji].forEach(word => {
+                    const wordElement = document.createElement('div');
+                    wordElement.textContent = word;
+                    wordsContainer.appendChild(wordElement);
+                });
+
+                emojiWithWords.appendChild(wordsContainer);
+                container.appendChild(emojiWithWords);
+            });
+
+            // Markiere ausgewählte Emojis im Grid
+            document.querySelectorAll('.desired-emoji-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (desiredEmojis.has(btn.textContent)) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        // Wunschauswahl zurücksetzen
+        function clearDesired() {
+            desiredEmojis.clear();
+            updateDesiredEmojis();
+        }
+
+        // Initialisierung
+        window.onload = function() {
+            updateEmojis();
+            updateSelectedWordCloud();
+            updateDesiredEmojis();
+        };
+    </script>
+</body>
+</html>
+
